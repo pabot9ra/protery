@@ -1,0 +1,96 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Calories left: %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось калорий: %lld"
+          }
+        }
+      }
+    },
+    "Calories over: %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калорий сверх цели: %lld"
+          }
+        }
+      }
+    },
+    "Goal %@ kcal · %@ g": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цель %@ ккал · %@ г"
+          }
+        }
+      }
+    },
+    "Protein left, grams: %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось белка, граммов: %lld"
+          }
+        }
+      }
+    },
+    "Protein over, grams: %lld": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белка сверх цели, граммов: %lld"
+          }
+        }
+      }
+    },
+    "g protein left": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "г белка осталось"
+          }
+        }
+      }
+    },
+    "g protein over": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "г белка сверх цели"
+          }
+        }
+      }
+    },
+    "kcal left": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ккал осталось"
+          }
+        }
+      }
+    },
+    "kcal over": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ккал сверх цели"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -4,8 +4,7 @@ import SwiftUI
 struct ProteryApp: App {
     var body: some Scene {
         WindowGroup {
-            Text("Protery")
-                .font(.largeTitle.bold())
+            TodayView()
         }
     }
 }
