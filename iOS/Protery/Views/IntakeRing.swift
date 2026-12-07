@@ -74,6 +74,7 @@ private struct RemainingColumn: View {
             Text(verbatim: number)
                 .font(.system(size: 44, weight: .semibold, design: .rounded))
                 .monospacedDigit()
+                .lineLimit(1)
                 .foregroundStyle(progress.isOver ? Palette.over : .primary)
             label
                 .font(.footnote)
