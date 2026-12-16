@@ -36,8 +36,10 @@ struct DayTotals: Equatable {
 
     /// Sums the records that fall inside the day containing `day`.
     init<R: IntakeRecord>(_ records: [R], on day: Date, calendar: Calendar = .current) {
-        let todays = Day.records(records, on: day, calendar: calendar)
-        kcal = todays.reduce(0) { $0 + ($1.kcal ?? 0) }
-        proteinGrams = todays.reduce(0) { $0 + ($1.proteinGrams ?? 0) }
+        let values = Day.records(records, on: day, calendar: calendar).map {
+            ProteryNutrients(kcal: $0.kcal ?? 0, protein: $0.proteinGrams ?? 0)
+        }
+        let totals = values.withUnsafeBufferPointer { protery_sum($0.baseAddress, $0.count) }
+        self.init(kcal: totals.kcal, proteinGrams: totals.protein)
     }
 }
