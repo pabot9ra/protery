@@ -8,11 +8,17 @@
 
 /* Begin PBXBuildFile section */
 		AB0E00000000000000000020 /* nutrition_totals.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB0E00000000000000000021 /* nutrition_totals.cpp */; };
+		AB0E00000000000000000022 /* nutrition.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB0E00000000000000000023 /* nutrition.cpp */; };
+		AB0E00000000000000000024 /* meal_analysis.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB0E00000000000000000025 /* meal_analysis.cpp */; };
+		AB0E00000000000000000026 /* foods.txt in Resources */ = {isa = PBXBuildFile; fileRef = AB0E00000000000000000027 /* foods.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		AB0E00000000000000000021 /* nutrition_totals.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = nutrition_totals.cpp; path = ../NutritionCore/nutrition_totals.cpp; sourceTree = "<group>"; };
 		AB0E00000000000000000004 /* Protery.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Protery.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB0E00000000000000000023 /* nutrition.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = nutrition.cpp; path = ../NutritionCore/nutrition.cpp; sourceTree = "<group>"; };
+		AB0E00000000000000000025 /* meal_analysis.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = meal_analysis.cpp; path = ../NutritionCore/meal_analysis.cpp; sourceTree = "<group>"; };
+		AB0E00000000000000000027 /* foods.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = foods.txt; path = ../data/foods.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -39,6 +45,9 @@
 			children = (
 				AB0E00000000000000000002 /* Protery */,
 				AB0E00000000000000000021 /* nutrition_totals.cpp */,
+				AB0E00000000000000000023 /* nutrition.cpp */,
+				AB0E00000000000000000025 /* meal_analysis.cpp */,
+				AB0E00000000000000000027 /* foods.txt */,
 				AB0E00000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -116,6 +125,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB0E00000000000000000026 /* foods.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -126,6 +136,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB0E00000000000000000024 /* meal_analysis.cpp in Sources */,
+				AB0E00000000000000000022 /* nutrition.cpp in Sources */,
 				AB0E00000000000000000020 /* nutrition_totals.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -188,6 +200,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -220,6 +233,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;

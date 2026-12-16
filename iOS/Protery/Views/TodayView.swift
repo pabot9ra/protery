@@ -35,8 +35,11 @@ struct TodayView: View {
                     }
                     ForEach(todaysEntries) { entry in
                         HStack {
-                            Text(entry.date, format: .dateTime.hour().minute())
-                                .foregroundStyle(.secondary)
+                            VStack(alignment: .leading) {
+                                if let foodName = entry.foodName { Text(verbatim: foodName) }
+                                Text(entry.date, format: .dateTime.hour().minute())
+                                    .foregroundStyle(.secondary)
+                            }
                             Spacer()
                             if let kcal = entry.kcal {
                                 Text("\(kcal.formatted(.number.precision(.fractionLength(0...1)))) kcal")
