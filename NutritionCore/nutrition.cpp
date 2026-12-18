@@ -149,10 +149,12 @@ std::optional<FoodQuery> parseItem(const std::string& text) {
     const auto unit = remainder.substr(0, unitEnd);
     if (unitEnd != std::string::npos) {
         const auto name = remainder.substr(unitEnd + 1);
-        if (unit == "г" || unit == "грамм" || unit == "грамма" || unit == "граммов") {
+        if (unit == "г" || unit == "грамм" || unit == "грамма" || unit == "граммов" ||
+            unit == "грам" || unit == "грама" || unit == "грамов") {
             return FoodQuery{name, *amount, Unit::Grams};
         }
-        if (unit == "кг" || unit == "килограмм" || unit == "килограмма" || unit == "килограммов") {
+        if (unit == "кг" || unit == "килограмм" || unit == "килограмма" || unit == "килограммов" ||
+            unit == "килограм" || unit == "килограма" || unit == "килограмов") {
             return FoodQuery{name, *amount, Unit::Kilograms};
         }
         if (unit == "шт" || unit == "шт." || unit == "штука" || unit == "штуку" ||
@@ -181,6 +183,42 @@ std::optional<double> weightInGrams(const FoodQuery& query, const Food& food) {
             return std::nullopt;
     }
     return std::nullopt;
+}
+
+std::vector<std::string_view> letters(std::string_view text) {
+    std::vector<std::string_view> result;
+    while (!text.empty()) {
+        const auto byte = static_cast<unsigned char>(text.front());
+        if (byte < 0x80) {
+            result.push_back(text.substr(0, 1));
+            text.remove_prefix(1);
+        } else if ((byte == 0xD0 || byte == 0xD1) && text.size() >= 2 &&
+                   (static_cast<unsigned char>(text[1]) & 0xC0) == 0x80) {
+            result.push_back(text.substr(0, 2));
+            text.remove_prefix(2);
+        } else {
+            return {};
+        }
+    }
+    return result;
+}
+
+bool oneEdit(const std::vector<std::string_view>& first, const std::vector<std::string_view>& second) {
+    if (first.size() > second.size()) {
+        return oneEdit(second, first);
+    }
+    if (second.size() - first.size() > 1) {
+        return false;
+    }
+    const auto [left, right] = std::mismatch(first.begin(), first.end(), second.begin());
+    if (first.size() < second.size()) {
+        return std::equal(left, first.end(), right + 1);
+    }
+    if (left == first.end() || std::equal(left + 1, first.end(), right + 1)) {
+        return true;
+    }
+    return first.end() - left >= 2 && *left == *(right + 1) && *(left + 1) == *right &&
+        std::equal(left + 2, first.end(), right + 2);
 }
 
 }
@@ -238,6 +276,35 @@ const Food* KnowledgeGraph::find(std::string_view name) const {
     return &foods_[match->second];
 }
 
+const Food* KnowledgeGraph::findSimilar(std::string_view name) const {
+    auto key = normalize(name);
+    if (key.rfind("с ", 0) == 0) {
+        key.erase(0, std::string_view("с ").size());
+    } else if (key.rfind("со ", 0) == 0) {
+        key.erase(0, std::string_view("со ").size());
+    }
+    if (const auto* exact = find(key)) {
+        return exact;
+    }
+    const auto query = letters(key);
+    if (query.size() < 4) {
+        return nullptr;
+    }
+
+    const Food* result = nullptr;
+    for (const auto& [alias, index] : foodByName_) {
+        const auto candidate = letters(alias);
+        if (oneEdit(query, candidate)) {
+            const auto* food = &foods_[index];
+            if (result && result != food) {
+                return nullptr;
+            }
+            result = food;
+        }
+    }
+    return result;
+}
+
 std::vector<MealItem> analyzeMeal(const KnowledgeGraph& graph, std::string_view phrase) {
     std::vector<MealItem> items;
     for (const auto& text : split(normalize(phrase), " и ")) {
@@ -250,9 +317,14 @@ std::vector<MealItem> analyzeMeal(const KnowledgeGraph& graph, std::string_view 
         if (food) {
             grams = food->portionGrams;
         } else if (const auto query = parseItem(text)) {
-            food = graph.find(query->name);
+            food = graph.findSimilar(query->name);
             if (food) {
                 grams = weightInGrams(*query, *food);
+            }
+        } else {
+            food = graph.findSimilar(text);
+            if (food) {
+                grams = food->portionGrams;
             }
         }
         if (!grams || !std::isfinite(*grams) || *grams <= 0) {

@@ -32,6 +32,7 @@ class KnowledgeGraph {
 public:
     explicit KnowledgeGraph(std::istream& input);
     const Food* find(std::string_view name) const;
+    const Food* findSimilar(std::string_view name) const;
 
 private:
     std::vector<Food> foods_;
