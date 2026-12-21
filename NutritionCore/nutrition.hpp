@@ -1,6 +1,7 @@
 #pragma once
 
 #include <istream>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -17,6 +18,7 @@ struct Food {
     std::string name;
     Nutrients per100;
     double portionGrams;
+    std::optional<double> pieceGrams = std::nullopt;
 };
 
 struct MealItem {
@@ -30,6 +32,7 @@ class KnowledgeGraph {
 public:
     explicit KnowledgeGraph(std::istream& input);
     const Food* find(std::string_view name) const;
+    const Food* findSimilar(std::string_view name) const;
 
 private:
     std::vector<Food> foods_;
