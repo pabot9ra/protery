@@ -320,6 +320,36 @@
           }
         }
       }
+    },
+    "Food name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название продукта"
+          }
+        }
+      }
+    },
+    "Edit entry": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Редактировать запись"
+          }
+        }
+      }
+    },
+    "Could not delete the entry": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось удалить запись"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
