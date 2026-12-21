@@ -77,9 +77,15 @@ enum class Unit {
 };
 
 struct FoodQuery {
-    std::string name;
+    std::string_view name;
     double amount;
     Unit unit;
+};
+
+struct Quantity {
+    double amount;
+    std::optional<Unit> unit;
+    std::string_view remainder;
 };
 
 struct WrittenAmount {
@@ -104,23 +110,22 @@ WrittenAmount parseWrittenAmount(std::string_view text) {
     auto end = text.find(' ');
     const auto firstWord = text.substr(0, end);
     if (firstWord == "полтора" || firstWord == "полторы") {
-        return {1.5, end};
+        return {1.5, std::min(end, text.size())};
     }
 
     // После сотен идут десятки или 1–19, после десятков — только 1–9.
     WrittenAmount amount{0, 0};
     int limit = 1000;
     std::size_t start = 0;
-    // Последнее слово оставляем для имени продукта или единицы.
-    while (end != std::string_view::npos) {
+    while (start < text.size()) {
         const auto word = values.find(text.substr(start, end - start));
         if (word == values.end() || word->second >= limit) {
             break;
         }
         const int part = word->second;
         amount.value += part;
-        amount.end = end;
-        if (part < 20) {
+        amount.end = std::min(end, text.size());
+        if (part < 20 || end == std::string_view::npos) {
             break;
         }
         limit = part >= 100 ? 100 : 10;
@@ -130,44 +135,68 @@ WrittenAmount parseWrittenAmount(std::string_view text) {
     return amount;
 }
 
-std::optional<FoodQuery> parseItem(const std::string& text) {
-    auto amountEnd = text.find_first_not_of("0123456789.,");
+std::optional<Unit> parseUnit(std::string_view unit) {
+    if (unit == "г" || unit == "грамм" || unit == "грамма" || unit == "граммов" ||
+        unit == "грам" || unit == "грама" || unit == "грамов") {
+        return Unit::Grams;
+    }
+    if (unit == "кг" || unit == "килограмм" || unit == "килограмма" || unit == "килограммов" ||
+        unit == "килограм" || unit == "килограма" || unit == "килограмов") {
+        return Unit::Kilograms;
+    }
+    if (unit == "шт" || unit == "шт." || unit == "штука" || unit == "штуку" ||
+        unit == "штуки" || unit == "штук") {
+        return Unit::Pieces;
+    }
+    return std::nullopt;
+}
+
+std::optional<Quantity> parseQuantity(std::string_view text) {
+    auto amountEnd = std::min(text.find_first_not_of("0123456789.,"), text.size());
     std::optional<double> amount;
     if (amountEnd == 0) {
         const auto written = parseWrittenAmount(text);
         amountEnd = written.end;
         amount = written.value;
-    } else if (amountEnd != std::string::npos) {
-        amount = number(text.substr(0, amountEnd));
+    } else {
+        amount = number(std::string(text.substr(0, amountEnd)));
     }
-    if (!amount || *amount <= 0 || amountEnd == std::string::npos) {
+    if (!amount || *amount <= 0) {
         return std::nullopt;
     }
-
-    const auto remainder = normalize(std::string_view(text).substr(amountEnd));
-    const auto unitEnd = remainder.find(' ');
-    const auto unit = remainder.substr(0, unitEnd);
-    if (unitEnd != std::string::npos) {
-        const auto name = remainder.substr(unitEnd + 1);
-        if (unit == "г" || unit == "грамм" || unit == "грамма" || unit == "граммов" ||
-            unit == "грам" || unit == "грама" || unit == "грамов") {
-            return FoodQuery{name, *amount, Unit::Grams};
-        }
-        if (unit == "кг" || unit == "килограмм" || unit == "килограмма" || unit == "килограммов" ||
-            unit == "килограм" || unit == "килограма" || unit == "килограмов") {
-            return FoodQuery{name, *amount, Unit::Kilograms};
-        }
-        if (unit == "шт" || unit == "шт." || unit == "штука" || unit == "штуку" ||
-            unit == "штуки" || unit == "штук") {
-            return FoodQuery{name, *amount, Unit::Pieces};
-        }
+    if (amountEnd == text.size()) {
+        return Quantity{*amount, std::nullopt, {}};
     }
 
-    // В «2 яйца» слово «штуки» подразумевается.
-    if (text[amountEnd] == ' ') {
-        return FoodQuery{remainder, *amount, Unit::Pieces};
+    const bool separated = text[amountEnd] == ' ';
+    const auto remainder = text.substr(amountEnd + (separated ? 1 : 0));
+    const auto unitEnd = remainder.find(' ');
+    if (const auto unit = parseUnit(remainder.substr(0, unitEnd))) {
+        const auto afterUnit = unitEnd == remainder.npos ? std::string_view{} : remainder.substr(unitEnd + 1);
+        return Quantity{*amount, unit, afterUnit};
+    }
+    if (separated) {
+        return Quantity{*amount, std::nullopt, remainder};
     }
     return std::nullopt;
+}
+
+std::optional<FoodQuery> parseSuffix(const KnowledgeGraph& graph, std::string_view text) {
+    std::optional<FoodQuery> similar;
+    for (auto space = text.find(' '); space != text.npos; space = text.find(' ', space + 1)) {
+        const auto quantity = parseQuantity(text.substr(space + 1));
+        if (!quantity || !quantity->remainder.empty()) {
+            continue;
+        }
+        const FoodQuery query{text.substr(0, space), quantity->amount, quantity->unit.value_or(Unit::Grams)};
+        if (graph.find(query.name)) {
+            return query;
+        }
+        if (!similar && graph.findSimilar(query.name)) {
+            similar = query;
+        }
+    }
+    return similar;
 }
 
 std::optional<double> weightInGrams(const FoodQuery& query, const Food& food) {
@@ -316,15 +345,27 @@ std::vector<MealItem> analyzeMeal(const KnowledgeGraph& graph, std::string_view 
         std::optional<double> grams;
         if (food) {
             grams = food->portionGrams;
-        } else if (const auto query = parseItem(text)) {
-            food = graph.findSimilar(query->name);
-            if (food) {
-                grams = weightInGrams(*query, *food);
-            }
         } else {
-            food = graph.findSimilar(text);
-            if (food) {
-                grams = food->portionGrams;
+            const auto quantity = parseQuantity(text);
+            if (quantity && !quantity->remainder.empty()) {
+                food = graph.findSimilar(quantity->remainder);
+                if (food) {
+                    const FoodQuery query{quantity->remainder, quantity->amount, quantity->unit.value_or(Unit::Pieces)};
+                    grams = weightInGrams(query, *food);
+                }
+            }
+            if (!food) {
+                if (const auto query = parseSuffix(graph, text)) {
+                    food = graph.findSimilar(query->name);
+                    if (food) {
+                        grams = weightInGrams(*query, *food);
+                    }
+                } else {
+                    food = graph.findSimilar(text);
+                    if (food) {
+                        grams = food->portionGrams;
+                    }
+                }
             }
         }
         if (!grams || !std::isfinite(*grams) || *grams <= 0) {
